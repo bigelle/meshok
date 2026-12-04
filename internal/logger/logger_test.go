@@ -1,6 +1,7 @@
 package logger_test
 
 import (
+	"log/slog"
 	"os"
 	"path/filepath"
 	"testing"
@@ -23,10 +24,12 @@ func withStateHome(t *testing.T, dir string) {
 func TestNew(t *testing.T) {
 	withStateHome(t, t.TempDir())
 
-	log, closeFn, err := logger.New(zap.NewAtomicLevelAt(zap.InfoLevel))
+	closeFn, err := logger.Setup(zap.NewAtomicLevelAt(zap.InfoLevel))
 	require.NoError(t, err)
-	require.NotNil(t, log)
 	require.NotNil(t, closeFn)
+
+	log := slog.Default()
+	require.NotNil(t, log)
 
 	log.Info("hello from test", "key", "value")
 	closeFn()
@@ -39,8 +42,7 @@ func TestNew(t *testing.T) {
 func TestNewMissingStateHome(t *testing.T) {
 	withStateHome(t, "")
 
-	log, closeFn, err := logger.New(zap.NewAtomicLevelAt(zap.InfoLevel))
+	closeFn, err := logger.Setup(zap.NewAtomicLevelAt(zap.InfoLevel))
 	require.Error(t, err)
-	assert.Nil(t, log)
 	assert.Nil(t, closeFn)
 }

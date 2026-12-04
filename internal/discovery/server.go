@@ -27,8 +27,8 @@ type Config struct {
 }
 
 type ServerInfo struct {
-	Host     string
-	Instance string
+	HostName     string
+	InstanceName string
 	DeviceID string
 }
 
@@ -52,8 +52,8 @@ func NewServer(cfg Config) (*Server, error) {
 
 	return &Server{
 		info: ServerInfo{
-			Host:     host,
-			Instance: NewInstanceName(),
+			HostName:     host,
+			InstanceName: NewInstanceName(),
 			DeviceID: cfg.DeviceID,
 		},
 		logger: cfg.Logger,
@@ -75,9 +75,9 @@ func (s *Server) ServerInfo() ServerInfo {
 
 func (s *Server) Start(ctx context.Context) error {
 	cfg := dnssd.Config{
-		Name: s.info.Instance,
+		Name: s.info.InstanceName,
 		Type: SERVICE_TYPE,
-		Host: s.info.Host,
+		Host: s.info.HostName,
 		Port: PORT,
 		Text: map[string]string{
 			"id": s.info.DeviceID,
@@ -98,7 +98,7 @@ func (s *Server) Start(ctx context.Context) error {
 		return err
 	}
 	// in case ProbeService incremeneted instance name
-	s.info.Instance = sv.Name
+	s.info.InstanceName = sv.Name
 
 	return s.serve(ctx, sv)
 }

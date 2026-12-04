@@ -37,8 +37,8 @@ func (f *fakeStore) RemoveDeviceAddresses(_ context.Context, id string, addr ...
 func newTestServer(deviceID string, store DeviceStore) *Server {
 	return &Server{
 		info: ServerInfo{
-			Host:     "test-host",
-			Instance: "TestInstance",
+			HostName:     "test-host",
+			InstanceName: "TestInstance",
 			DeviceID: deviceID,
 		},
 		logger: slog.New(slog.DiscardHandler),
@@ -69,9 +69,9 @@ func TestNewServer(t *testing.T) {
 	require.NoError(t, err)
 
 	info := s.ServerInfo()
-	assert.Equal(t, host, info.Host)
+	assert.Equal(t, host, info.HostName)
 	assert.Equal(t, "device-1", info.DeviceID)
-	assert.NotEmpty(t, info.Instance)
+	assert.NotEmpty(t, info.InstanceName)
 }
 
 func TestMapIPsToString(t *testing.T) {

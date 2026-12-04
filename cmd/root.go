@@ -63,19 +63,25 @@ func setup() (*daemon.Deps, func(), error) {
 		return nil, nil, err
 	}
 
+	closeLog, err := logger.Setup(d.Cfg.LogLevel)
+	if err != nil {
+		return nil, nil, err
+	}
+
 	if d.Db, err = database.SetupDB(); err != nil {
 		return nil, nil, err
 	}
 
-	var closeLog func()
-	if d.Log, closeLog, err = logger.New(d.Cfg.LogLevel); err != nil {
+	stateLoader, err := state.NewStateLoader(state.LoaderParams{
+		Store:  database.NewSettingsStore(d.Db),
+	})
+	if err != nil {
+		closeLog()
 		return nil, nil, err
 	}
-
-	if d.State, err = state.NewStateLoader(state.LoaderParams{
-		Store:  database.NewSettingsStore(d.Db),
-		Logger: d.Log,
-	}); err != nil {
+	// FIXME: think about ditching this context 
+	d.State, err = stateLoader.LoadState(context.Background())
+	if err != nil {
 		closeLog()
 		return nil, nil, err
 	}
