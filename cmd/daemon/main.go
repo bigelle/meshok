@@ -24,7 +24,7 @@ func main() {
 	log, closeLog := setupLogger(cfg)
 	defer closeLog()
 
-	ctx, stop := setupSignals(log)
+	ctx, stop := setupSignals()
 	defer stop()
 
 	db := setupDb(log)
@@ -64,7 +64,7 @@ func setupLogger(cfg *config.Config) (log *slog.Logger, closure func()) {
 	return log, closure
 }
 
-func setupSignals(log *slog.Logger) (context.Context, context.CancelFunc) {
+func setupSignals() (context.Context, context.CancelFunc) {
 	return signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 }
 
