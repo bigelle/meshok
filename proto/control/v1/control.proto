@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package control.v1;
+import "google/protobuf/empty.proto";
+
+option go_package = "github.com/bigelle/meshok/gen/control/v1;controlv1";
+
+message StatusResponse {
+  bool operational = 1;
+}
+
+service ControlService {
+  rpc Status(google.protobuf.Empty) returns (StatusResponse) {}
+}
