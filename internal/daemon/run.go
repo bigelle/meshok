@@ -73,8 +73,8 @@ func (d *Daemon) Run() error {
 	return group.Wait()
 }
 
-func (d *Daemon) setupDiscovery(store discovery.DeviceStore) (*discovery.Server, error) {
-	disco, err := discovery.NewServer(discovery.Config{
+func (d *Daemon) setupDiscovery(store discovery.DeviceStore) (*discovery.DiscoveryServer, error) {
+	disco, err := discovery.NewDiscoveryServer(discovery.DiscoveryServerConfig{
 		DeviceID: d.deps.State.DeviceId,
 		DeviceStore: store,
 	})

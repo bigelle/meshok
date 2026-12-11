@@ -18,7 +18,7 @@ const (
 	PORT         int    = 52867
 )
 
-type Config struct {
+type DiscoveryServerConfig struct {
 	DeviceID  string // currently no use
 	NetworkID string // currently no use
 
@@ -32,7 +32,7 @@ type ServerInfo struct {
 	DeviceID string
 }
 
-func NewServer(cfg Config) (*Server, error) {
+func NewDiscoveryServer(cfg DiscoveryServerConfig) (*DiscoveryServer, error) {
 	if cfg.DeviceID == "" {
 		return nil, errors.New("device id is empty")
 	}
@@ -50,7 +50,7 @@ func NewServer(cfg Config) (*Server, error) {
 		return nil, fmt.Errorf("failed to retriev OS hostname: %w", err)
 	}
 
-	return &Server{
+	return &DiscoveryServer{
 		info: ServerInfo{
 			HostName:     host,
 			InstanceName: NewInstanceName(),
@@ -61,7 +61,7 @@ func NewServer(cfg Config) (*Server, error) {
 	}, nil
 }
 
-type Server struct {
+type DiscoveryServer struct {
 	info      ServerInfo
 	logger    *slog.Logger
 	handler   dnssd.ServiceHandle
@@ -69,11 +69,11 @@ type Server struct {
 	store     DeviceStore
 }
 
-func (s *Server) ServerInfo() ServerInfo {
+func (s *DiscoveryServer) ServerInfo() ServerInfo {
 	return s.info
 }
 
-func (s *Server) Start(ctx context.Context) error {
+func (s *DiscoveryServer) Start(ctx context.Context) error {
 	cfg := dnssd.Config{
 		Name: s.info.InstanceName,
 		Type: SERVICE_TYPE,
@@ -103,7 +103,7 @@ func (s *Server) Start(ctx context.Context) error {
 	return s.serve(ctx, sv)
 }
 
-func (s *Server) serve(ctx context.Context, sv dnssd.Service) error {
+func (s *DiscoveryServer) serve(ctx context.Context, sv dnssd.Service) error {
 	rp, err := dnssd.NewResponder()
 	if err != nil {
 		return err
@@ -137,7 +137,7 @@ func (s *Server) serve(ctx context.Context, sv dnssd.Service) error {
 	return nil
 }
 
-func (s *Server) add(ctx context.Context) func(dnssd.BrowseEntry) {
+func (s *DiscoveryServer) add(ctx context.Context) func(dnssd.BrowseEntry) {
 	return func(be dnssd.BrowseEntry) {
 		id := be.Text["id"]
 		// the first sighting is a probe query without TXT records
@@ -164,7 +164,7 @@ func (s *Server) add(ctx context.Context) func(dnssd.BrowseEntry) {
 	}
 }
 
-func (s *Server) remove(ctx context.Context) func(dnssd.BrowseEntry) {
+func (s *DiscoveryServer) remove(ctx context.Context) func(dnssd.BrowseEntry) {
 	return func(be dnssd.BrowseEntry) {
 		id := be.Text["id"]
 		// an entry without an ID was never stored
@@ -187,12 +187,12 @@ func (s *Server) remove(ctx context.Context) func(dnssd.BrowseEntry) {
 	}
 }
 
-func (s *Server) Stop() {
+func (s *DiscoveryServer) Stop() {
 	s.logger.Info("stopping discovery server")
 	s.responder.Remove(s.handler)
 }
 
-func (s *Server) Run(ctx context.Context) error {
+func (s *DiscoveryServer) Run(ctx context.Context) error {
 	if err := s.Start(ctx); err != nil {
 		return err
 	}

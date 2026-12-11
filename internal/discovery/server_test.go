@@ -34,8 +34,8 @@ func (f *fakeStore) RemoveDeviceAddresses(_ context.Context, id string, addr ...
 	return nil
 }
 
-func newTestServer(deviceID string, store DeviceStore) *Server {
-	return &Server{
+func newTestServer(deviceID string, store DeviceStore) *DiscoveryServer {
+	return &DiscoveryServer{
 		info: ServerInfo{
 			HostName:     "test-host",
 			InstanceName: "TestInstance",
@@ -46,20 +46,20 @@ func newTestServer(deviceID string, store DeviceStore) *Server {
 	}
 }
 
-func TestNewServerValidation(t *testing.T) {
+func TestNewDiscoveryServerValidation(t *testing.T) {
 	t.Run("empty device id", func(t *testing.T) {
-		_, err := NewServer(Config{DeviceStore: &fakeStore{}})
+		_, err := NewDiscoveryServer(DiscoveryServerConfig{DeviceStore: &fakeStore{}})
 		require.Error(t, err)
 	})
 
 	t.Run("nil device store", func(t *testing.T) {
-		_, err := NewServer(Config{DeviceID: "device-1"})
+		_, err := NewDiscoveryServer(DiscoveryServerConfig{DeviceID: "device-1"})
 		require.Error(t, err)
 	})
 }
 
-func TestNewServer(t *testing.T) {
-	s, err := NewServer(Config{
+func TestNewDiscoveryServer(t *testing.T) {
+	s, err := NewDiscoveryServer(DiscoveryServerConfig{
 		DeviceID:    "device-1",
 		DeviceStore: &fakeStore{},
 	})
