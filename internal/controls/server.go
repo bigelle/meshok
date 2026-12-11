@@ -61,7 +61,7 @@ const sock = "/tmp/meshok.sock"
 
 func (s *ControlServer) Run(ctx context.Context) error {
 	mux := http.NewServeMux()
-	path, handler := controlv1connect.NewControlServiceHandler(&ControlServer{},
+	path, handler := controlv1connect.NewControlServiceHandler(s,
 		connect.WithInterceptors(connect.UnaryInterceptorFunc(s.LogginInterceptor)),
 	)
 	mux.Handle(path, handler)
