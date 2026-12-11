@@ -33,15 +33,37 @@ type ControlServer struct {
 	log *slog.Logger
 }
 
+func (s *ControlServer) LogginInterceptor(next connect.UnaryFunc) connect.UnaryFunc {
+	return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
+		start := time.Now()
+		resp, err := next(ctx, req)
+		end := time.Since(start)
+
+		if err != nil {
+			s.log.Error("error handling request", "error", err, "time", end)
+		} else {
+			s.log.Debug("handled request", "method", req.HTTPMethod())
+		}
+
+		return resp, err
+	}
+}
+
 func (s *ControlServer) Status(ctx context.Context, req *connect.Request[emptypb.Empty]) (*connect.Response[controlv1.StatusResponse], error) {
-	return nil, nil
+	return &connect.Response[controlv1.StatusResponse]{
+		Msg: &controlv1.StatusResponse{
+			Operational: true,
+		},
+	}, nil
 }
 
 const sock = "/tmp/meshok.sock"
 
 func (s *ControlServer) Run(ctx context.Context) error {
 	mux := http.NewServeMux()
-	path, handler := controlv1connect.NewControlServiceHandler(&ControlServer{})
+	path, handler := controlv1connect.NewControlServiceHandler(&ControlServer{},
+		connect.WithInterceptors(connect.UnaryInterceptorFunc(s.LogginInterceptor)),
+	)
 	mux.Handle(path, handler)
 
 	// TODO: use the following block of code as a fallback,

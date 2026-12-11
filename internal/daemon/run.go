@@ -9,6 +9,7 @@ import (
 	"syscall"
 
 	"github.com/bigelle/meshok/internal/config"
+	"github.com/bigelle/meshok/internal/controls"
 	"github.com/bigelle/meshok/internal/database"
 	"github.com/bigelle/meshok/internal/discovery"
 	"go.uber.org/zap"
@@ -56,6 +57,11 @@ func (d *Daemon) Run() error {
 		info := disco.ServerInfo()
 		log.Info("starting discovery service", "port", discovery.PORT, "instance name", info.InstanceName, "host name", info.HostName)
 		return disco.Run(ctx)
+	})
+	group.Go(func() error {
+		log.Info("listening unix socket for service controls")
+		ctl := controls.NewControlServer(controls.ControlServerConfig{})
+		return ctl.Run(ctx)
 	})
 
 	return group.Wait()
