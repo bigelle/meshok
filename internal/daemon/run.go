@@ -45,12 +45,14 @@ func (d *Daemon) Run() error {
 	ctx, cancel := setupSignals()
 	defer cancel()
 
-	disco, err := d.setupDiscovery()
+	log := slog.Default()
+
+	store := database.NewDeviceStore(d.deps.Db)
+
+	disco, err := d.setupDiscovery(&store)
 	if err != nil {
 		return err
 	}
-
-	log := slog.Default()
 
 	group, ctx := errgroup.WithContext(ctx)
 	group.Go(func() error {
@@ -58,25 +60,39 @@ func (d *Daemon) Run() error {
 		log.Info("starting discovery service", "port", discovery.PORT, "instance name", info.InstanceName, "host name", info.HostName)
 		return disco.Run(ctx)
 	})
+
+	ctl, err := d.setupControls(&store)
+	if err != nil {
+		return err
+	}
 	group.Go(func() error {
 		log.Info("listening unix socket for service controls")
-		ctl := controls.NewControlServer(controls.ControlServerConfig{})
 		return ctl.Run(ctx)
 	})
 
 	return group.Wait()
 }
 
-func (d *Daemon) setupDiscovery() (*discovery.Server, error) {
-	store := database.NewDeviceStore(d.deps.Db)
+func (d *Daemon) setupDiscovery(store discovery.DeviceStore) (*discovery.Server, error) {
 	disco, err := discovery.NewServer(discovery.Config{
 		DeviceID: d.deps.State.DeviceId,
-		DeviceStore: &store,
+		DeviceStore: store,
 	})
 	if err != nil {
 		return nil, err
 	}
 	return disco, nil
+}
+
+func (d *Daemon) setupControls(store discovery.DeviceStore) (*controls.ControlServer, error) {
+	ctl, err := controls.NewControlServer(controls.ControlServerConfig{
+		DeviceStore: store,
+		SocketPath: "/tmp/meshok.sock",
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ctl, nil
 }
 
 func setupSignals() (context.Context, context.CancelFunc) {

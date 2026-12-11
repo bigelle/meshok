@@ -12,25 +12,39 @@ import (
 	"connectrpc.com/connect"
 	controlv1 "github.com/bigelle/meshok/gen/control/v1"
 	"github.com/bigelle/meshok/gen/control/v1/controlv1connect"
+	"github.com/bigelle/meshok/internal/discovery"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 type ControlServerConfig struct {
-	Log *slog.Logger
+	Log         *slog.Logger
+	DeviceStore discovery.DeviceStore
+	SocketPath  string
 }
 
-func NewControlServer(cfg ControlServerConfig) *ControlServer {
+func NewControlServer(cfg ControlServerConfig) (*ControlServer, error) {
 	if cfg.Log == nil {
 		cfg.Log = slog.Default()
 	}
 
-	return &ControlServer{
-		log: cfg.Log,
+	if cfg.DeviceStore == nil {
+		return nil, errors.New("device store is nil")
 	}
+	if cfg.SocketPath == "" {
+		return nil, errors.New("missing socket path")
+	}
+
+	return &ControlServer{
+		log:   cfg.Log,
+		store: cfg.DeviceStore,
+		sock:  cfg.SocketPath,
+	}, nil
 }
 
 type ControlServer struct {
-	log *slog.Logger
+	log   *slog.Logger
+	sock  string
+	store discovery.DeviceStore
 }
 
 func (s *ControlServer) LogginInterceptor(next connect.UnaryFunc) connect.UnaryFunc {
@@ -57,8 +71,6 @@ func (s *ControlServer) Status(ctx context.Context, req *connect.Request[emptypb
 	}, nil
 }
 
-const sock = "/tmp/meshok.sock"
-
 func (s *ControlServer) Run(ctx context.Context) error {
 	mux := http.NewServeMux()
 	path, handler := controlv1connect.NewControlServiceHandler(s,
@@ -69,13 +81,13 @@ func (s *ControlServer) Run(ctx context.Context) error {
 	// TODO: use the following block of code as a fallback,
 	// and try to first get the listener from systemd (on Linux).
 	// Also need to think about what to do on Windows in the future
-	_ = os.Remove(sock)
-	l, err := net.Listen("unix", sock)
+	_ = os.Remove(s.sock)
+	l, err := net.Listen("unix", s.sock)
 	if err != nil {
 		return err
 	}
 	defer l.Close()
-	if err := os.Chmod(sock, 0o660); err != nil {
+	if err := os.Chmod(s.sock, 0o660); err != nil {
 		return err
 	}
 
