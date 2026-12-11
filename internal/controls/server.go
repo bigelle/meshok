@@ -78,6 +78,9 @@ func (s *ControlServer) Run(ctx context.Context) error {
 	)
 	mux.Handle(path, handler)
 
+	if _, err := net.DialTimeout("unix", s.sock, time.Second); err == nil {
+		return errors.New("the daemon is already online")
+	}
 	// TODO: use the following block of code as a fallback,
 	// and try to first get the listener from systemd (on Linux).
 	// Also need to think about what to do on Windows in the future
