@@ -39,7 +39,7 @@ func newTestServer(deviceID string, store DeviceStore) *DiscoveryServer {
 		info: ServerInfo{
 			HostName:     "test-host",
 			InstanceName: "TestInstance",
-			DeviceID: deviceID,
+			DeviceID:     deviceID,
 		},
 		logger: slog.New(slog.DiscardHandler),
 		store:  store,
@@ -100,7 +100,7 @@ func TestServerAdd(t *testing.T) {
 
 	require.Len(t, store.upserts, 1)
 	assert.Equal(t, database.Device{
-		Id:           "peer-1",
+		ID:           "peer-1",
 		InstanceName: "HappyOtter",
 		IPs:          datatypes.JSONSlice[string]{"192.168.1.10", "fe80::1"},
 	}, store.upserts[0])

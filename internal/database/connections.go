@@ -21,7 +21,7 @@ func NewDeviceStore(db *gorm.DB) DeviceDb {
 
 type Device struct {
 	// random generated string
-	Id string `gorm:"primaryKey"`
+	ID string `gorm:"primaryKey"`
 	// instance name
 	InstanceName string `gorm:"column:instance_name"`
 	// user defined pseudoname, if empty use InstanceName instead
@@ -39,7 +39,7 @@ func (Device) TableName() string {
 func (db *DeviceDb) UpsertDevice(ctx context.Context, d Device) error {
 	err := db.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var existing Device
-		err := tx.First(&existing, "id = ?", d.Id).Error
+		err := tx.First(&existing, "id = ?", d.ID).Error
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return tx.Create(&d).Error
 		}

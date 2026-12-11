@@ -29,7 +29,7 @@ type DiscoveryServerConfig struct {
 type ServerInfo struct {
 	HostName     string
 	InstanceName string
-	DeviceID string
+	DeviceID     string
 }
 
 func NewDiscoveryServer(cfg DiscoveryServerConfig) (*DiscoveryServer, error) {
@@ -54,7 +54,7 @@ func NewDiscoveryServer(cfg DiscoveryServerConfig) (*DiscoveryServer, error) {
 		info: ServerInfo{
 			HostName:     host,
 			InstanceName: NewInstanceName(),
-			DeviceID: cfg.DeviceID,
+			DeviceID:     cfg.DeviceID,
 		},
 		logger: cfg.Logger,
 		store:  cfg.DeviceStore,
@@ -154,7 +154,7 @@ func (s *DiscoveryServer) add(ctx context.Context) func(dnssd.BrowseEntry) {
 		wCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 		defer cancel()
 		err := s.store.UpsertDevice(wCtx, database.Device{
-			Id:           id,
+			ID:           id,
 			InstanceName: be.Name,
 			IPs:          ips,
 		})

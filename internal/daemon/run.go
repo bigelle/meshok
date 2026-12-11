@@ -75,7 +75,7 @@ func (d *Daemon) Run() error {
 
 func (d *Daemon) setupDiscovery(store discovery.DeviceStore) (*discovery.DiscoveryServer, error) {
 	disco, err := discovery.NewDiscoveryServer(discovery.DiscoveryServerConfig{
-		DeviceID: d.deps.State.DeviceId,
+		DeviceID:    d.deps.State.DeviceID,
 		DeviceStore: store,
 	})
 	if err != nil {
@@ -87,7 +87,7 @@ func (d *Daemon) setupDiscovery(store discovery.DeviceStore) (*discovery.Discove
 func (d *Daemon) setupControls(store discovery.DeviceStore) (*controls.ControlServer, error) {
 	ctl, err := controls.NewControlServer(controls.ControlServerConfig{
 		DeviceStore: store,
-		SocketPath: "/tmp/meshok.sock",
+		SocketPath:  "/tmp/meshok.sock",
 	})
 	if err != nil {
 		return nil, err
@@ -98,4 +98,3 @@ func (d *Daemon) setupControls(store discovery.DeviceStore) (*controls.ControlSe
 func setupSignals() (context.Context, context.CancelFunc) {
 	return signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 }
-

@@ -5,8 +5,8 @@ Conventions used in this project. Follow them for new code; when touching old co
 ## Naming
 
 - Exported component types carry the component name, even when the package already says it: `discovery.DiscoveryServer`, `controls.ControlServer`. The package qualifier is not a substitute for a readable name.
-- Config structs are `<Type>Config` (`DiscoveryServerConfig`, `ControlServerConfig`). Loader-specific inputs use `<Type>Params` (`state.LoaderParams`).
-- Constructors are `New<Type>` and return `*<Type>`: `NewDiscoveryServer`, `NewControlServer`, `NewDaemon`, `NewStateLoader`.
+- Config structs are `<Type>Config` (`DiscoveryServerConfig`, `ControlServerConfig`). A one-off loader takes its dependencies as plain function parameters (`state.LoadState(ctx, store)`) instead of getting a params struct.
+- Constructors are `New<Type>` and return `*<Type>`: `NewDiscoveryServer`, `NewControlServer`, `NewDaemon`.
 - Package-level setup that opens a shared resource is `Setup`: `logger.Setup`, `database.SetupDB`.
 - Acronyms are words: `DeviceID`, `IPs`, `URL`. New code uses `ID`, not `Id`.
 - Unexported helpers are verbs describing the action: `listen`, `serve`, `mapIPsToString`.
@@ -74,14 +74,11 @@ Keep one `ControlService`; do not split it. The transport (unix socket now; syst
 
 - `testify`: `require` for fatal setup, `assert` for value checks.
 - Hand-written fakes in the test file (`fakeStore`) instead of mocking frameworks.
-- Test names describe behavior: `TestDiscoveryServerAdd`, `TestNewDiscoveryServerValidation`. Use table tests only when the cases are uniform.
+- Test names describe behavior: `TestDiscoveryServerAdd`, `TestLoadStateExistingID`. Use table tests only when the cases are uniform.
 
 ## Known deviations
 
 Fix these when the file is touched; do not add new ones:
 
-- `state.LoaderParams` should be `StateLoaderParams`.
-- `DeviceId` fields in `state` and `database` should be `DeviceID`.
-- `ControlServer.LogginInterceptor` is exported and misspelled; make it unexported `logRequests`.
 - `controls` imports `discovery.DeviceStore`; declare a local interface instead.
 - `controls.ControlServerConfig` stores its logger as `log`; use `logger` like the rest of the codebase.

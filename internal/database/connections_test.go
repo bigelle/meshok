@@ -24,7 +24,7 @@ func TestCreateAndGetDevice(t *testing.T) {
 	db := newTestStore(t)
 
 	d := database.Device{
-		Id:           "SomeAsciiId",
+		ID:           "SomeAsciiId",
 		InstanceName: "SomeInstanceName",
 		PseudoName:   "SomePseudoName",
 		IPs: datatypes.JSONSlice[string]{
@@ -52,14 +52,14 @@ func TestUpsertDeviceMergesAddressesAndUpdatesInstanceName(t *testing.T) {
 	db := newTestStore(t)
 
 	original := database.Device{
-		Id:           "device-1",
+		ID:           "device-1",
 		InstanceName: "OldName",
 		IPs:          datatypes.JSONSlice[string]{"192.168.1.1", "fe80::1"},
 	}
 	require.NoError(t, db.UpsertDevice(t.Context(), original))
 
 	update := database.Device{
-		Id:           "device-1",
+		ID:           "device-1",
 		InstanceName: "NewName",
 		// fe80::1 is already known and must not be duplicated
 		IPs: datatypes.JSONSlice[string]{"10.10.0.1", "fe80::1"},
@@ -82,14 +82,14 @@ func TestUpsertDeviceKeepsInstanceNameWhenEmpty(t *testing.T) {
 	db := newTestStore(t)
 
 	original := database.Device{
-		Id:           "device-1",
+		ID:           "device-1",
 		InstanceName: "KeepMe",
 		IPs:          datatypes.JSONSlice[string]{"192.168.1.1"},
 	}
 	require.NoError(t, db.UpsertDevice(t.Context(), original))
 
 	update := database.Device{
-		Id:  "device-1",
+		ID:  "device-1",
 		IPs: datatypes.JSONSlice[string]{"192.168.1.2"},
 	}
 	require.NoError(t, db.UpsertDevice(t.Context(), update))
@@ -103,7 +103,7 @@ func TestRemoveDeviceAddresses(t *testing.T) {
 	db := newTestStore(t)
 
 	d := database.Device{
-		Id:  "device-1",
+		ID:  "device-1",
 		IPs: datatypes.JSONSlice[string]{"192.168.1.1", "192.168.1.2", "fe80::1"},
 	}
 	require.NoError(t, db.UpsertDevice(t.Context(), d))

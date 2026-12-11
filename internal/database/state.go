@@ -20,7 +20,7 @@ type StateStore struct {
 	db *gorm.DB
 }
 
-func NewSettingsStore(g *gorm.DB) *StateStore {
+func NewStateStore(g *gorm.DB) *StateStore {
 	return &StateStore{
 		db: g,
 	}
@@ -28,14 +28,14 @@ func NewSettingsStore(g *gorm.DB) *StateStore {
 
 func (s *StateStore) GetAllStateValues(ctx context.Context) ([]StateValue, error) {
 	var settings []StateValue
-	if err := s.db.Find(&settings).Error; err != nil {
+	if err := s.db.WithContext(ctx).Find(&settings).Error; err != nil {
 		return nil, err
 	}
 	return settings, nil
 }
 
 func (s *StateStore) StoreStateValue(ctx context.Context, sv StateValue) error {
-	err := s.db.Transaction(func(tx *gorm.DB) error {
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var existing StateValue
 		err := tx.First(&existing, "key = ?", sv.Key).Error
 

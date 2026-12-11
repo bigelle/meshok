@@ -37,7 +37,7 @@ func newRootCmd() (*cobra.Command, func()) {
 	cmd := &cobra.Command{
 		Use: "meshok",
 		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
-			d, close, err := setup()
+			d, close, err := setup(cmd.Context())
 			if err != nil {
 				return err
 			}
@@ -55,7 +55,7 @@ func newRootCmd() (*cobra.Command, func()) {
 	}
 }
 
-func setup() (*daemon.Deps, func(), error) {
+func setup(ctx context.Context) (*daemon.Deps, func(), error) {
 	d := &daemon.Deps{}
 	var err error
 
@@ -72,15 +72,7 @@ func setup() (*daemon.Deps, func(), error) {
 		return nil, nil, err
 	}
 
-	stateLoader, err := state.NewStateLoader(state.LoaderParams{
-		Store:  database.NewSettingsStore(d.Db),
-	})
-	if err != nil {
-		closeLog()
-		return nil, nil, err
-	}
-	// FIXME: think about ditching this context 
-	d.State, err = stateLoader.LoadState(context.Background())
+	d.State, err = state.LoadState(ctx, database.NewStateStore(d.Db))
 	if err != nil {
 		closeLog()
 		return nil, nil, err
