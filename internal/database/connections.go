@@ -9,16 +9,6 @@ import (
 	"gorm.io/gorm"
 )
 
-type DeviceDb struct {
-	db *gorm.DB
-}
-
-func NewDeviceStore(db *gorm.DB) DeviceDb {
-	return DeviceDb{
-		db: db,
-	}
-}
-
 type Device struct {
 	// random generated string
 	ID string `gorm:"primaryKey"`
@@ -36,8 +26,8 @@ func (Device) TableName() string {
 	return "found_devices"
 }
 
-func (db *DeviceDb) UpsertDevice(ctx context.Context, d Device) error {
-	err := db.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+func (s *Store) UpsertDevice(ctx context.Context, d Device) error {
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var existing Device
 		err := tx.First(&existing, "id = ?", d.ID).Error
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -70,9 +60,9 @@ func (db *DeviceDb) UpsertDevice(ctx context.Context, d Device) error {
 	return nil
 }
 
-func (db *DeviceDb) GetDeviceById(ctx context.Context, id string) (*Device, error) {
+func (s *Store) GetDeviceByID(ctx context.Context, id string) (*Device, error) {
 	var d Device
-	err := db.db.WithContext(ctx).First(&d, "id = ?", id).Error
+	err := s.db.WithContext(ctx).First(&d, "id = ?", id).Error
 
 	if err != nil {
 		return nil, err
@@ -80,12 +70,12 @@ func (db *DeviceDb) GetDeviceById(ctx context.Context, id string) (*Device, erro
 	return &d, nil
 }
 
-func (db *DeviceDb) RemoveDeviceAddresses(ctx context.Context, id string, addr ...string) error {
+func (s *Store) RemoveDeviceAddresses(ctx context.Context, id string, addr ...string) error {
 	if addr == nil {
 		return nil
 	}
 
-	err := db.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var d Device
 		if err := tx.First(&d, "id = ?", id).Error; err != nil {
 			return err

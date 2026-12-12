@@ -10,7 +10,6 @@ import (
 
 	"github.com/bigelle/meshok/internal/config"
 	"github.com/bigelle/meshok/internal/controls"
-	"github.com/bigelle/meshok/internal/database"
 	"github.com/bigelle/meshok/internal/discovery"
 	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
@@ -24,7 +23,7 @@ func NewDaemon(deps *Deps) (*Daemon, error) {
 	if deps == nil {
 		return nil, errors.New("empty server dependencies")
 	}
-	if deps.Db == nil {
+	if deps.DB == nil {
 		return nil, errors.New("no database connection")
 	}
 	if deps.State == nil {
@@ -47,9 +46,7 @@ func (d *Daemon) Run() error {
 
 	log := slog.Default()
 
-	store := database.NewDeviceStore(d.deps.Db)
-
-	disco, err := d.setupDiscovery(&store)
+	disco, err := d.setupDiscovery(d.deps.DB)
 	if err != nil {
 		return err
 	}
@@ -61,7 +58,7 @@ func (d *Daemon) Run() error {
 		return disco.Run(ctx)
 	})
 
-	ctl, err := d.setupControls(&store)
+	ctl, err := d.setupControls(d.deps.DB)
 	if err != nil {
 		return err
 	}

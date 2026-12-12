@@ -16,17 +16,7 @@ func (StateValue) TableName() string {
 	return "app_state"
 }
 
-type StateStore struct {
-	db *gorm.DB
-}
-
-func NewStateStore(g *gorm.DB) *StateStore {
-	return &StateStore{
-		db: g,
-	}
-}
-
-func (s *StateStore) GetAllStateValues(ctx context.Context) ([]StateValue, error) {
+func (s *Store) GetAllStateValues(ctx context.Context) ([]StateValue, error) {
 	var settings []StateValue
 	if err := s.db.WithContext(ctx).Find(&settings).Error; err != nil {
 		return nil, err
@@ -34,7 +24,7 @@ func (s *StateStore) GetAllStateValues(ctx context.Context) ([]StateValue, error
 	return settings, nil
 }
 
-func (s *StateStore) StoreStateValue(ctx context.Context, sv StateValue) error {
+func (s *Store) StoreStateValue(ctx context.Context, sv StateValue) error {
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var existing StateValue
 		err := tx.First(&existing, "key = ?", sv.Key).Error

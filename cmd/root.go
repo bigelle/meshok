@@ -68,11 +68,11 @@ func setup(ctx context.Context) (*daemon.Deps, func(), error) {
 		return nil, nil, err
 	}
 
-	if d.Db, err = database.SetupDB(); err != nil {
+	if d.DB, err = database.SetupDB(); err != nil {
 		return nil, nil, err
 	}
 
-	d.State, err = state.LoadState(ctx, database.NewStateStore(d.Db))
+	d.State, err = state.LoadState(ctx, d.DB)
 	if err != nil {
 		closeLog()
 		return nil, nil, err

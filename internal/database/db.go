@@ -11,7 +11,11 @@ import (
 	"gorm.io/gorm"
 )
 
-func SetupDB(path ...string) (*gorm.DB, error) {
+type Store struct {
+	db *gorm.DB
+}
+
+func SetupDB(path ...string) (*Store, error) {
 	var dir string
 	if path == nil {
 		dir = filepath.Join(xdg.StateHome, "meshok")
@@ -40,5 +44,5 @@ func SetupDB(path ...string) (*gorm.DB, error) {
 		return nil, err
 	}
 
-	return g, nil
+	return &Store{db: g}, nil
 }

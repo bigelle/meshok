@@ -10,14 +10,13 @@ import (
 	"gorm.io/datatypes"
 )
 
-func newTestStore(t *testing.T) *database.DeviceDb {
+func newTestStore(t *testing.T) *database.Store {
 	t.Helper()
 
-	g, err := database.SetupDB(t.TempDir())
+	db, err := database.SetupDB(t.TempDir())
 	require.NoError(t, err)
 
-	db := database.NewDeviceStore(g)
-	return &db
+	return db
 }
 
 func TestCreateAndGetDevice(t *testing.T) {
@@ -35,15 +34,15 @@ func TestCreateAndGetDevice(t *testing.T) {
 
 	require.NoError(t, db.UpsertDevice(t.Context(), d))
 
-	res, err := db.GetDeviceById(t.Context(), "SomeAsciiId")
+	res, err := db.GetDeviceByID(t.Context(), "SomeAsciiId")
 	require.NoError(t, err)
 	assert.Equal(t, &d, res)
 }
 
-func TestGetDeviceByIdNotFound(t *testing.T) {
+func TestGetDeviceByIDNotFound(t *testing.T) {
 	db := newTestStore(t)
 
-	res, err := db.GetDeviceById(t.Context(), "missing")
+	res, err := db.GetDeviceByID(t.Context(), "missing")
 	require.Error(t, err)
 	assert.Nil(t, res)
 }
@@ -66,7 +65,7 @@ func TestUpsertDeviceMergesAddressesAndUpdatesInstanceName(t *testing.T) {
 	}
 	require.NoError(t, db.UpsertDevice(t.Context(), update))
 
-	res, err := db.GetDeviceById(t.Context(), "device-1")
+	res, err := db.GetDeviceByID(t.Context(), "device-1")
 	require.NoError(t, err)
 
 	assert.Equal(t, "NewName", res.InstanceName)
@@ -94,7 +93,7 @@ func TestUpsertDeviceKeepsInstanceNameWhenEmpty(t *testing.T) {
 	}
 	require.NoError(t, db.UpsertDevice(t.Context(), update))
 
-	res, err := db.GetDeviceById(t.Context(), "device-1")
+	res, err := db.GetDeviceByID(t.Context(), "device-1")
 	require.NoError(t, err)
 	assert.Equal(t, "KeepMe", res.InstanceName)
 }
@@ -110,7 +109,7 @@ func TestRemoveDeviceAddresses(t *testing.T) {
 
 	require.NoError(t, db.RemoveDeviceAddresses(t.Context(), "device-1", "192.168.1.1", "fe80::1"))
 
-	res, err := db.GetDeviceById(t.Context(), "device-1")
+	res, err := db.GetDeviceByID(t.Context(), "device-1")
 	require.NoError(t, err)
 	assert.Equal(t, datatypes.JSONSlice[string]{"192.168.1.2"}, res.IPs)
 }
