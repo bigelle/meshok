@@ -35,16 +35,19 @@ func NewControlServer(cfg ControlServerConfig) (*ControlServer, error) {
 	}
 
 	return &ControlServer{
-		logger:   cfg.Log,
-		store: cfg.DeviceStore,
-		sock:  cfg.SocketPath,
+		logger: cfg.Log,
+		store:  cfg.DeviceStore,
+		sock:   cfg.SocketPath,
 	}, nil
 }
 
+type DeviceStore interface {
+}
+
 type ControlServer struct {
-	logger   *slog.Logger
-	sock  string
-	store discovery.DeviceStore
+	logger *slog.Logger
+	sock   string
+	store  DeviceStore
 }
 
 func (s *ControlServer) logRequestInterceptor(next connect.UnaryFunc) connect.UnaryFunc {
@@ -54,9 +57,9 @@ func (s *ControlServer) logRequestInterceptor(next connect.UnaryFunc) connect.Un
 		end := time.Since(start)
 
 		if err != nil {
-			s.logger.Error("error handling request", "error", err, "time", end)
+			s.logger.Error("error handling request", "error", err, "duration", end)
 		} else {
-			s.logger.Debug("handled request", "method", req.HTTPMethod())
+			s.logger.Debug("handled request", "procedure", req.Spec().Procedure, "duration", end)
 		}
 
 		return resp, err
@@ -123,5 +126,4 @@ func (s *ControlServer) Run(ctx context.Context) error {
 		return err
 	}
 	return nil
-
 }

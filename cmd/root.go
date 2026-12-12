@@ -78,7 +78,5 @@ func setup(ctx context.Context) (*daemon.Deps, func(), error) {
 		return nil, nil, err
 	}
 
-	// FIXME: in the future it should return the whole cleanup function,
-	// instead of returning only the log flusher
 	return d, closeLog, nil
 }

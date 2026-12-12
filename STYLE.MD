@@ -81,4 +81,3 @@ Keep one `ControlService`; do not split it. The transport (unix socket now; syst
 Fix these when the file is touched; do not add new ones:
 
 - `controls` imports `discovery.DeviceStore`; declare a local interface instead.
-- `controls.ControlServerConfig` stores its logger as `log`; use `logger` like the rest of the codebase.
