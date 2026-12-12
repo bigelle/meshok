@@ -54,12 +54,12 @@ func (s *ControlServer) logRequestInterceptor(next connect.UnaryFunc) connect.Un
 	return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
 		start := time.Now()
 		resp, err := next(ctx, req)
-		end := time.Since(start)
+		dur := time.Since(start)
 
 		if err != nil {
-			s.logger.Error("error handling request", "error", err, "duration", end)
+			s.logger.Error("error handling request", "error", err, "duration", dur)
 		} else {
-			s.logger.Debug("handled request", "procedure", req.Spec().Procedure, "duration", end)
+			s.logger.Debug("handled request", "procedure", req.Spec().Procedure, "duration", dur)
 		}
 
 		return resp, err
