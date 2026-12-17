@@ -16,6 +16,10 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
+// DefaultSocketPath is a path for the socket file 
+// that should only be used as a fallback option
+const DefaultSocketPath = "/tmp/meshok.sock"
+
 type ControlServerConfig struct {
 	Log         *slog.Logger
 	DeviceStore discovery.DeviceStore

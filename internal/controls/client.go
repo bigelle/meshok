@@ -13,7 +13,7 @@ type ControlsClientConfig struct {
 	SocketPath string
 }
 
-func NewControlsClient(cfg ControlsClientConfig) (*controlv1connect.ControlServiceClient, error) {
+func NewControlsClient(cfg ControlsClientConfig) (controlv1connect.ControlServiceClient, error) {
 	if cfg.SocketPath == "" {
 		return nil, errors.New("socket path is empty")
 	}
@@ -28,7 +28,7 @@ func NewControlsClient(cfg ControlsClientConfig) (*controlv1connect.ControlServi
 
 type dialer func(context.Context, string, string) (net.Conn, error)
 
-func newControlsClient(dial dialer) *controlv1connect.ControlServiceClient {
+func newControlsClient(dial dialer) controlv1connect.ControlServiceClient {
 	tr := &http.Transport{
 		DialContext: dial,
 		Protocols:   new(http.Protocols),
@@ -38,5 +38,5 @@ func newControlsClient(dial dialer) *controlv1connect.ControlServiceClient {
 
 	// the path is irrelevant, it would be ignored
 	client := controlv1connect.NewControlServiceClient(httpClient, "http://localhost")
-	return &client
+	return client
 }

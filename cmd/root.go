@@ -2,13 +2,17 @@ package cmd
 
 import (
 	"context"
+	"fmt"
 
+	"connectrpc.com/connect"
 	"github.com/bigelle/meshok/internal/config"
+	"github.com/bigelle/meshok/internal/controls"
 	"github.com/bigelle/meshok/internal/daemon"
 	"github.com/bigelle/meshok/internal/database"
 	"github.com/bigelle/meshok/internal/logger"
 	"github.com/bigelle/meshok/internal/state"
 	"github.com/spf13/cobra"
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 var (
@@ -43,6 +47,22 @@ func newRootCmd() (*cobra.Command, func()) {
 			}
 			closeLog = close
 			cmd.SetContext(context.WithValue(cmd.Context(), contextKeyDeps, d))
+			return nil
+		},
+		RunE: func(cmd *cobra.Command, args []string) error {
+			client, err := controls.NewControlsClient(controls.ControlsClientConfig{
+				SocketPath: controls.DefaultSocketPath,
+			})
+			if err != nil {
+				return err
+			}
+
+			resp, err := client.Status(cmd.Context(), &connect.Request[emptypb.Empty]{})
+			if err != nil {
+				return err
+			}
+
+			fmt.Println(resp.Msg.Operational)
 			return nil
 		},
 	}
